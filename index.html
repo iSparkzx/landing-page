@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus — Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ═══ DESIGN TOKENS ═══ */
+  :root {
+    --white: #fefefe;
+    --off-white: #f8f7f4;
+    --cream: #f0ede6;
+    --sand: #e5e0d5;
+    --stone: #9a9286;
+    --charcoal: #3d3a36;
+    --ink: #1a1917;
+    
+    --accent: #c45d3a;
+    --accent-hover: #a84d2f;
+    
+    --serif: 'Playfair Display', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+    
+    --space-xs: 0.5rem;
+    --space-sm: 1rem;
+    --space-md: 1.5rem;
+    --space-lg: 2.5rem;
+    --space-xl: 4rem;
+    --space-2xl: 6rem;
+    
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* ═══ RESET ═══ */
+  *, *::before, *::after { 
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box; 
+  }
+
+  html { 
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--off-white);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  img { 
+    max-width: 100%; 
+    height: auto; 
+    display: block; 
+  }
+
+  a { 
+    color: inherit; 
+    text-decoration: none; 
+  }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+  }
+
+  /* ═══ TYPOGRAPHY ═══ */
+  .headline-xl {
+    font-family: var(--serif);
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .headline-lg {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .headline-md {
+    font-family: var(--serif);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 400;
+    line-height: 1.25;
+  }
+
+  .body-lg {
+    font-size: 1.125rem;
+    line-height: 1.7;
+    color: var(--charcoal);
+  }
+
+  .body-sm {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--stone);
+  }
+
+  .label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--stone);
+  }
+
+  .italic { font-style: italic; }
+  .accent-text { color: var(--accent); }
+
+  /* ═══ LAYOUT ═══ */
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-left: var(--space-md);
+    padding-right: var(--space-md);
+  }
+
+  .section {
+    padding: var(--space-xl) 0;
+  }
+
+  /* ═══ HEADER ═══ */
+  .header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: var(--space-md);
+    background: rgba(248, 247, 244, 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--sand);
+    transition: padding 0.3s var(--ease-out);
+  }
+
+  .header-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .logo {
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .nav-desktop {
+    display: none;
+    gap: var(--space-lg);
+    list-style: none;
+  }
+
+  .nav-desktop a {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--charcoal);
+    transition: color 0.2s ease;
+  }
+
+  .nav-desktop a:hover {
+    color: var(--accent);
+  }
+
+  .header-cta {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 8px;
+    margin-right: -8px;
+  }
+
+  .menu-toggle span {
+    display: block;
+    width: 20px;
+    height: 2px;
+    background: var(--ink);
+    transition: all 0.3s ease;
+  }
+
+  /* ═══ MOBILE MENU ═══ */
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 99;
+    background: var(--off-white);
+    padding: 100px var(--space-md) var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  .mobile-menu.open {
+    transform: translateX(0);
+  }
+
+  .mobile-menu nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .mobile-menu a {
+    font-family: var(--serif);
+    font-size: 2rem;
+    padding: var(--space-sm) 0;
+    border-bottom: 1px solid var(--sand);
+  }
+
+  .mobile-menu .btn-primary {
+    margin-top: auto;
+  }
+
+  /* ═══ BUTTONS ═══ */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    padding: 1rem 2rem;
+    background: var(--ink);
+    color: var(--white);
+    font-weight: 600;
+    font-size: 0.875rem;
+    border-radius: 0;
+    transition: all 0.25s var(--ease-out);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: 1rem 0;
+    font-weight: 500;
+    font-size: 0.875rem;
+    color: var(--charcoal);
+    border-bottom: 1px solid var(--charcoal);
+    transition: all 0.25s ease;
+  }
+
+  .btn-secondary:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* ═══ HERO ═══ */
+  .hero {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: calc(80px + var(--space-xl));
+    padding-bottom: var(--space-xl);
+  }
+
+  .hero-label {
+    margin-bottom: var(--space-md);
+  }
+
+  .hero-title {
+    margin-bottom: var(--space-lg);
+  }
+
+  .hero-desc {
+    max-width: 480px;
+    margin-bottom: var(--space-lg);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    align-items: flex-start;
+  }
+
+  .hero-visual {
+    display: none;
+  }
+
+  /* ═══ METRICS ═══ */
+  .metrics {
+    background: var(--cream);
+    border-top: 1px solid var(--sand);
+    border-bottom: 1px solid var(--sand);
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--sand);
+  }
+
+  .metric {
+    background: var(--cream);
+    padding: var(--space-lg) var(--space-md);
+    text-align: center;
+  }
+
+  .metric-value {
+    font-family: var(--serif);
+    font-size: 2.5rem;
+    font-weight: 400;
+    line-height: 1;
+    margin-bottom: var(--space-xs);
+  }
+
+  .metric-label {
+    font-size: 0.75rem;
+    color: var(--stone);
+  }
+
+  /* ═══ FEATURES ═══ */
+  .features {
+    padding: var(--space-2xl) 0;
+  }
+
+  .features-header {
+    margin-bottom: var(--space-xl);
+  }
+
+  .features-header .label {
+    margin-bottom: var(--space-sm);
+  }
+
+  .features-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .feature {
+    padding: var(--space-lg) 0;
+    border-bottom: 1px solid var(--sand);
+  }
+
+  .feature:first-child {
+    border-top: 1px solid var(--sand);
+  }
+
+  .feature-number {
+    font-family: var(--serif);
+    font-size: 0.875rem;
+    color: var(--accent);
+    margin-bottom: var(--space-sm);
+  }
+
+  .feature-title {
+    font-family: var(--serif);
+    font-size: 1.375rem;
+    margin-bottom: var(--space-sm);
+  }
+
+  .feature-text {
+    color: var(--charcoal);
+    line-height: 1.7;
+  }
+
+  /* ═══ SHOWCASE ═══ */
+  .showcase {
+    background: var(--ink);
+    color: var(--white);
+    padding: var(--space-2xl) 0;
+    overflow: hidden;
+  }
+
+  .showcase .label {
+    color: var(--stone);
+    margin-bottom: var(--space-sm);
+  }
+
+  .showcase-title {
+    color: var(--white);
+    margin-bottom: var(--space-lg);
+  }
+
+  .showcase-visual {
+    width: 100%;
+    aspect-ratio: 4/3;
+    background: linear-gradient(135deg, #2a2826 0%, #1a1917 100%);
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--space-lg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .showcase-visual::before {
+    content: '';
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+    opacity: 0.15;
+    animation: pulse-glow 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { transform: scale(1); opacity: 0.15; }
+    50% { transform: scale(1.2); opacity: 0.25; }
+  }
+
+  .showcase-icon {
+    width: 80px;
+    height: 80px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .showcase-text {
+    color: var(--stone);
+    margin-bottom: var(--space-lg);
+  }
+
+  .showcase .btn-primary {
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  .showcase .btn-primary:hover {
+    background: var(--accent);
+    color: var(--white);
+  }
+
+  /* ═══ PRINCIPLES ═══ */
+  .principles {
+    padding: var(--space-2xl) 0;
+  }
+
+  .principles-header {
+    margin-bottom: var(--space-xl);
+  }
+
+  .principles-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .principle {
+    padding: var(--space-lg);
+    background: var(--cream);
+    border-left: 3px solid var(--accent);
+  }
+
+  .principle-title {
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    margin-bottom: var(--space-sm);
+  }
+
+  .principle-text {
+    color: var(--charcoal);
+    line-height: 1.7;
+  }
+
+  /* ═══ CTA ═══ */
+  .cta {
+    text-align: center;
+    padding: var(--space-2xl) 0;
+    background: var(--cream);
+    border-top: 1px solid var(--sand);
+  }
+
+  .cta-title {
+    margin-bottom: var(--space-md);
+  }
+
+  .cta-text {
+    max-width: 400px;
+    margin: 0 auto var(--space-lg);
+    color: var(--charcoal);
+  }
+
+  .cta-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    align-items: center;
+  }
+
+  /* ═══ FOOTER ═══ */
+  .footer {
+    padding: var(--space-xl) 0;
+    border-top: 1px solid var(--sand);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    align-items: center;
+    text-align: center;
+  }
+
+  .footer-logo {
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-md);
+    list-style: none;
+  }
+
+  .footer-links a {
+    font-size: 0.875rem;
+    color: var(--charcoal);
+    transition: color 0.2s ease;
+  }
+
+  .footer-links a:hover {
+    color: var(--accent);
+  }
+
+  .footer-copyright {
+    font-size: 0.75rem;
+    color: var(--stone);
+  }
+
+  /* ═══ ANIMATIONS ═══ */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+  }
+
+  .fade-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ═══ TABLET (640px+) ═══ */
+  @media (min-width: 640px) {
+    :root {
+      --space-lg: 3rem;
+      --space-xl: 5rem;
+      --space-2xl: 8rem;
+    }
+
+    .container {
+      padding-left: var(--space-lg);
+      padding-right: var(--space-lg);
+    }
+
+    .header {
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .hero-actions {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .metrics-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .metric-value {
+      font-size: 3rem;
+    }
+
+    .features-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: var(--sand);
+    }
+
+    .feature {
+      padding: var(--space-lg);
+      background: var(--off-white);
+      border: none;
+    }
+
+    .feature:first-child {
+      border: none;
+    }
+
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-md);
+    }
+
+    .cta-actions {
+      flex-direction: row;
+      justify-content: center;
+    }
+
+    .footer-inner {
+      flex-direction: row;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    .footer-copyright {
+      order: -1;
+    }
+  }
+
+  /* ═══ DESKTOP (1024px+) ═══ */
+  @media (min-width: 1024px) {
+    .menu-toggle {
+      display: none;
+    }
+
+    .nav-desktop {
+      display: flex;
+    }
+
+    .header-cta {
+      display: block;
+    }
+
+    .header-cta .btn-primary {
+      padding: 0.75rem 1.5rem;
+    }
+
+    .hero .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xl);
+      align-items: center;
+    }
+
+    .hero-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 1;
+      background: var(--cream);
+      border: 1px solid var(--sand);
+      position: relative;
+    }
+
+    .hero-visual::before {
+      content: '';
+      position: absolute;
+      inset: 20%;
+      border: 1px solid var(--sand);
+    }
+
+    .hero-visual::after {
+      content: '◈';
+      font-size: 3rem;
+      color: var(--accent);
+    }
+
+    .features-list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .showcase .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xl);
+      align-items: center;
+    }
+
+    .showcase-visual {
+      margin-bottom: 0;
+      aspect-ratio: 1;
+      order: 1;
+    }
+
+    .principles-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-inner">
+    <a href="#" class="logo">Nexus</a>
+    <ul class="nav-desktop">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#showcase">Platform</a></li>
+      <li><a href="#principles">Principles</a></li>
+    </ul>
+    <div class="header-cta">
+      <a href="#cta" class="btn-primary">Get Started</a>
+    </div>
+    <button class="menu-toggle" aria-label="Menu" onclick="toggleMenu()">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</header>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <nav>
+    <a href="#features" onclick="toggleMenu()">Features</a>
+    <a href="#showcase" onclick="toggleMenu()">Platform</a>
+    <a href="#principles" onclick="toggleMenu()">Principles</a>
+  </nav>
+  <a href="#cta" class="btn-primary" onclick="toggleMenu()">Get Started</a>
+</div>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-content">
+      <p class="label hero-label fade-up">Intelligence Platform</p>
+      <h1 class="headline-xl hero-title fade-up">
+        Where ideas<br>
+        become <span class="italic accent-text">reality</span>
+      </h1>
+      <p class="body-lg hero-desc fade-up">
+        A unified layer that transforms fragmented workflows into seamless operations. Built for people who value precision.
+      </p>
+      <div class="hero-actions fade-up">
+        <a href="#cta" class="btn-primary">Start Building →</a>
+        <a href="#features" class="btn-secondary">Learn more</a>
+      </div>
+    </div>
+    <div class="hero-visual fade-up"></div>
+  </div>
+</section>
+
+<!-- Metrics -->
+<section class="metrics">
+  <div class="metrics-grid">
+    <div class="metric fade-up">
+      <div class="metric-value">99.7%</div>
+      <div class="metric-label">Uptime</div>
+    </div>
+    <div class="metric fade-up">
+      <div class="metric-value">14ms</div>
+      <div class="metric-label">Latency</div>
+    </div>
+    <div class="metric fade-up">
+      <div class="metric-value">500+</div>
+      <div class="metric-label">Integrations</div>
+    </div>
+    <div class="metric fade-up">
+      <div class="metric-value">24/7</div>
+      <div class="metric-label">Support</div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features" id="features">
+  <div class="container">
+    <div class="features-header fade-up">
+      <p class="label">Capabilities</p>
+      <h2 class="headline-lg">Built for the<br><span class="italic">relentless</span></h2>
+    </div>
+    <div class="features-list">
+      <div class="feature fade-up">
+        <div class="feature-number">01</div>
+        <h3 class="feature-title">Intelligent Routing</h3>
+        <p class="feature-text">Tasks flow to the right engine automatically. No manual orchestration required.</p>
+      </div>
+      <div class="feature fade-up">
+        <div class="feature-number">02</div>
+        <h3 class="feature-title">Persistent Context</h3>
+        <p class="feature-text">Your environment, preferences, and workflows travel with you. Never repeat yourself.</p>
+      </div>
+      <div class="feature fade-up">
+        <div class="feature-number">03</div>
+        <h3 class="feature-title">Real-Time Sync</h3>
+        <p class="feature-text">Changes propagate instantly across every connected surface and device.</p>
+      </div>
+      <div class="feature fade-up">
+        <div class="feature-number">04</div>
+        <h3 class="feature-title">Self-Healing Workflows</h3>
+        <p class="feature-text">Operations adapt to failures, route around obstacles, complete without intervention.</p>
+      </div>
+      <div class="feature fade-up">
+        <div class="feature-number">05</div>
+        <h3 class="feature-title">Deep Memory</h3>
+        <p class="feature-text">Full recall across sessions and interactions. The system remembers everything.</p>
+      </div>
+      <div class="feature fade-up">
+        <div class="feature-number">06</div>
+        <h3 class="feature-title">Edge Processing</h3>
+        <p class="feature-text">Sensitive operations stay local. Speed-critical tasks bypass the cloud entirely.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Showcase -->
+<section class="showcase" id="showcase">
+  <div class="container">
+    <div class="showcase-content">
+      <p class="label">Platform</p>
+      <h2 class="headline-lg showcase-title">
+        Not a wrapper.<br>
+        <span class="italic">A new foundation.</span>
+      </h2>
+      <p class="body-lg showcase-text">
+        Built from scratch with zero legacy constraints. A fundamentally different approach to human-machine collaboration.
+      </p>
+      <a href="#cta" class="btn-primary">Explore Platform →</a>
+    </div>
+    <div class="showcase-visual fade-up">
+      <div class="showcase-icon">◈</div>
+    </div>
+  </div>
+</section>
+
+<!-- Principles -->
+<section class="principles" id="principles">
+  <div class="container">
+    <div class="principles-header fade-up">
+      <p class="label">Philosophy</p>
+      <h2 class="headline-lg">How we <span class="italic">think</span></h2>
+    </div>
+    <div class="principles-grid">
+      <div class="principle fade-up">
+        <h3 class="principle-title">Opinionated Defaults</h3>
+        <p class="principle-text">Strong conventions that work 99% of the time. We get out of your way for the rest.</p>
+      </div>
+      <div class="principle fade-up">
+        <h3 class="principle-title">Speed Over Features</h3>
+        <p class="principle-text">Every millisecond matters. We optimize for the critical path, always.</p>
+      </div>
+      <div class="principle fade-up">
+        <h3 class="principle-title">Privacy by Design</h3>
+        <p class="principle-text">Your data stays yours. Local-first architecture with optional cloud sync.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="cta">
+  <div class="container">
+    <h2 class="headline-lg cta-title fade-up">
+      Ready to <span class="italic">start?</span>
+    </h2>
+    <p class="body-lg cta-text fade-up">
+      Join the operators who've already moved beyond traditional workflows.
+    </p>
+    <div class="cta-actions fade-up">
+      <a href="#" class="btn-primary">Get Early Access →</a>
+      <a href="#" class="btn-secondary">Read Documentation</a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <span class="footer-logo">Nexus</span>
+      <ul class="footer-links">
+        <li><a href="#">Documentation</a></li>
+        <li><a href="#">GitHub</a></li>
+        <li><a href="#">Status</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+      <span class="footer-copyright">© 2026 Nexus</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Mobile menu toggle
+  function toggleMenu() {
+    document.getElementById('mobileMenu').classList.toggle('open');
+    document.body.style.overflow = document.getElementById('mobileMenu').classList.contains('open') ? 'hidden' : '';
+  }
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { 
+    threshold: 0.1,
+    rootMargin: '0px 0px -40px 0px'
+  });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // Header shrink on scroll
+  let lastY = 0;
+  window.addEventListener('scroll', () => {
+    const header = document.querySelector('.header');
+    if (window.scrollY > 60) {
+      header.style.padding = '0.75rem 1.5rem';
+    } else {
+      header.style.padding = '';
+    }
+  }, { passive: true });
+</script>
+
+</body>
+</html>
